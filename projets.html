@@ -3,14 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
-<title>Projets · Raphaël</title>
+<title>Projets · Raphaël Davoust</title>
+<meta name="description" content="Étude empirique de l&#x27;alpha des hedge funds, outils d&#x27;allocation multi-actifs et travaux d&#x27;analyse crédit.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Raphaël Davoust">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Projets · Raphaël Davoust">
+<meta property="og:description" content="Étude empirique de l&#x27;alpha des hedge funds, outils d&#x27;allocation multi-actifs et travaux d&#x27;analyse crédit.">
+<meta property="og:url" content="https://raphdav.github.io/projets.html">
+<meta property="og:image" content="https://raphdav.github.io/og-accueil.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Raphaël Davoust, analyste multi-asset, focus hedge funds">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="page">
 <header class="topbar"><div class="wrap">
-  <a class="back" href="index.html"><img src="photo.jpg" alt="" width="36" height="36">Raphaël</a>
+  <a class="back" href="index.html"><img src="photo.jpg" alt="" width="36" height="36">Raphaël Davoust</a>
   <nav class="topnav" aria-label="Sections">
     <a href="newsletter.html">Newsletter</a>
     <a href="projets.html" aria-current="page">Projets</a>
@@ -31,7 +42,7 @@
         <dt>Données</dt><dd>Indices de hedge funds par stratégie (global macro, multi-stratégie, long/short equity, merger arbitrage…) et ETF de réplication « liquid alts », en mensuel depuis 1997.</dd>
         <dt>Méthode</dt><dd>Régressions emboîtées MEDAF, Fama-French 3 et 5 facteurs, Carhart, avec erreurs de Newey-West ; alpha glissant sur 36 mois ; comparaison avant et après 2009.</dd>
         <dt>Constat</dt><dd>Un alpha significatif sur longue période, concentré avant 2009, qui s'efface ensuite pour la plupart des stratégies ; l'intérêt actuel des hedge funds tient surtout à la diversification.</dd>
-        <dt>Outils</dt><dd>Python (pandas, statsmodels), données Bloomberg et Kenneth French. Travail en cours.</dd>
+        <dt>Outils</dt><dd>Python (pandas, statsmodels), données BarclayHedge, Yahoo Finance (ETF) et Kenneth French. Travail en cours.</dd>
       </dl>
     </article>
     <article class="card">
@@ -40,6 +51,15 @@
       <dl class="terms">
         <dt>Outils</dt><dd>Optimisation de portefeuille et backtesting en Python, VBA et Excel ; suivi quotidien du P&amp;L.</dd>
         <dt>Usage</dt><dd>Préparation du comité d'investissement hebdomadaire et des rendez-vous avec les gérants.</dd>
+      </dl>
+    </article>
+    <article class="card">
+      <div class="card-top"><h3>L'IA peut-elle fiabiliser l'analyse fondamentale ?</h3><span class="pill">Mémoire de M1</span></div>
+      <p>Comment l'automatisation par l'IA et les LLM transforme-t-elle la fiabilité et le passage à l'échelle de l'analyse fondamentale ?</p>
+      <dl class="terms">
+        <dt>Sujet</dt><dd>L'extraction automatique des données des rapports annuels : balises XBRL (norme ESEF) pour les états financiers, LLM pour les notes annexes (retraites, contrats de location IFRS 16, goodwill).</dd>
+        <dt>Méthode</dt><dd>Vérification des données extraites par les LLM dans les rapports annuels d'origine, classement des erreurs par prompt, par donnée et par exercice, puis adaptation des prompts à chaque modèle.</dd>
+        <dt>Conclusion</dt><dd>L'IA permet de couvrir plus de sociétés, mais pas de se passer de l'analyste. Ses erreurs sont traçables et se corrigent à la source, en améliorant le prompt. L'automatisation complète reste hors de portée quand la donnée est dispersée dans les notes annexes : le métier se déplace vers le contrôle et la supervision.</dd>
       </dl>
     </article>
     <article class="card">
@@ -59,6 +79,7 @@
     </article>
   </div>
 </main>
+<footer class="contact"><div class="wrap"><span>Raphaël Davoust · Paris</span><a href="https://www.linkedin.com/in/raphael-davoust/" target="_blank" rel="noopener">Me contacter sur LinkedIn</a></div></footer>
 <script data-goatcounter="https://raphdav.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

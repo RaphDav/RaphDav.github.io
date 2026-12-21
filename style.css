@@ -56,7 +56,7 @@ p{margin:0;max-width:65ch}
 .topnav a:hover{color:var(--ink);background:var(--card)}
 .topnav a[aria-current="page"]{color:var(--bg-2);background:var(--navy)}
 
-.page .wrap{padding-block:48px 72px;display:grid;gap:40px}
+.page main.wrap{padding-block:48px 72px;display:grid;gap:40px}
 .page-head{display:grid;gap:10px}
 .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .page-head h1{font-family:var(--display);font-weight:700;letter-spacing:-.02em;font-size:clamp(32px,6vw,44px);line-height:1.1;margin:0;color:var(--navy);text-wrap:balance}
@@ -80,11 +80,15 @@ dl.terms dd{margin:0;min-width:0}
 .chips span{background:var(--bg-2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px}
 
 .timeline{list-style:none;margin:0;padding:0}
-.timeline li{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
-.timeline li:first-child{border-top:1px solid var(--line)}
+.timeline>li{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.timeline>li:first-child{border-top:1px solid var(--line)}
 .timeline strong{display:block;font-weight:700}
 .timeline .sub{color:var(--muted);font-size:15px}
 .timeline ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.timeline ul li+li{margin-top:4px}
+.contact{border-top:1px solid var(--line)}
+.contact .wrap{padding-block:22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.contact a{font-weight:600}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .grid3 h4{margin:0 0 4px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
 
@@ -93,7 +97,7 @@ dl.terms dd{margin:0;min-width:0}
   .entry strong{font-size:23px}
   dl.terms{grid-template-columns:1fr;gap:2px}
   dl.terms dd{margin-bottom:8px}
-  .timeline li{grid-template-columns:1fr;gap:4px}
+  .timeline>li{grid-template-columns:1fr;gap:4px}
   .issues li{grid-template-columns:52px 1fr}
   .issues li .mono:last-child{grid-column:2}
 }
