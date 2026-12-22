@@ -93,6 +93,12 @@ dl.terms dd{margin:0;min-width:0}
 .grid3 h4{margin:0 0 4px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
 
 @media (max-width:560px){
+  .page main.wrap{padding-block:32px 56px;gap:32px}
+  .topnav{margin-left:-12px}
+  .kicker{letter-spacing:.06em}
+  dl.terms dt,.pill,.grid3 h4{font-size:12px}
+  .card{padding:20px 18px}
+  .contact a{padding-block:6px}
   .entry{padding:20px}
   .entry strong{font-size:23px}
   dl.terms{grid-template-columns:1fr;gap:2px}

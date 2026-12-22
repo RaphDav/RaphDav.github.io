@@ -20,6 +20,10 @@
     ".bn-end a{flex:1 1 220px;box-sizing:border-box;background:#fff;border:1px solid #dfe3e8;border-radius:12px;padding:14px 18px}" +
     ".bn-end a:hover{border-color:#2e4a7c;text-decoration:none}" +
     ".bn-end small{display:block;font-weight:400;font-size:13px;color:#5d6675}" +
+    // Sur téléphone : marges réduites et titre plus petit, pour que rien ne déborde de l'écran
+    "@media(max-width:480px){body>table>tbody>tr>td{padding:12px 6px!important}" +
+    "body>table table td[style*='32px']{padding-left:16px!important;padding-right:16px!important}" +
+    "body>table div[style*='font-size:44px']{font-size:38px!important}}" +
     "@media print{.bn{display:none}}";
   document.head.appendChild(css);
 
