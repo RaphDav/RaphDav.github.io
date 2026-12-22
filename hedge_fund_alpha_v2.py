@@ -4,7 +4,8 @@ Les hedge funds créent-ils encore de l'alpha ?  (version 2, décembre 2026)
 
 Ce que fait le script
   1. Lit les indices BarclayHedge (*historical_data.xls) rangés à côté du script ou dans un sous-dossier.
-  2. Télécharge les facteurs : Kenneth French, Fung-Hsieh (site de David Hsieh), FRED, Yahoo Finance.
+  2. Télécharge les facteurs : Kenneth French, Fung-Hsieh (site de David Hsieh), FRED,
+     et Bloomberg (bloomberg_prix.xlsx à côté du script) ou, à défaut, Yahoo Finance.
   3. Estime l'alpha selon plusieurs modèles, par sous-période, avec erreurs de Newey-West.
   4. Teste la rupture d'alpha, à date connue (janvier 2009) puis inconnue (sup-Wald, bootstrap).
   5. Vérifie la robustesse : bêtas retardés, délissage, tests multiples, autres modèles, sous-périodes.
@@ -116,11 +117,34 @@ def lit_french(nom):
     return df.replace([-99.99, -999], np.nan) / 100
 
 
-def yahoo(t):
-    """Rendements mensuels, dividendes réinvestis ; le mois de lancement, incomplet, est perdu."""
-    u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?interval=1d&period1=820454400&period2={int(time.time())}&events=div"
-    j = json.loads(telecharge(u, f"yahoo_{t}.json", "Mozilla/5.0"))["chart"]["result"][0]
-    s = pd.Series(j["indicators"]["adjclose"][0]["adjclose"], index=pd.to_datetime(j["timestamp"], unit="s")).dropna()
+def lit_bloomberg():
+    """Lit bloomberg_prix.xlsx (deux colonnes, date et valeur, par ticker). Renvoie {} si le fichier est absent."""
+    f = ICI / "bloomberg_prix.xlsx"
+    if not f.exists():
+        return {}
+    raw, sortie = pd.read_excel(f, sheet_name="Prix", header=None), {}
+    lig = next(i for i in raw.index if raw.loc[i].astype(str).str.contains("US Equity").any())
+    for c in raw.columns:
+        nom = str(raw.loc[lig, c])
+        if "US Equity" in nom:
+            d = pd.DataFrame({"d": pd.to_datetime(raw.loc[lig + 2:, c], errors="coerce"), "v": pd.to_numeric(raw.loc[lig + 2:, c + 1], errors="coerce")}).dropna()
+            if len(d) < 24:
+                raise SystemExit(f"bloomberg_prix.xlsx : {nom} est vide ou trop court. Actualise les formules, enregistre, puis relance.")
+            sortie[nom.split()[0]] = d.set_index("d").v.sort_index()
+    return sortie
+
+
+def prix(t, _cache={}):
+    """Rendements mensuels, dividendes réinvestis : Bloomberg si le fichier est là, sinon Yahoo Finance."""
+    if "bbg" not in _cache:
+        _cache["bbg"] = lit_bloomberg()
+        print("Source des fonds et des ETF :", "Bloomberg" if _cache["bbg"] else "Yahoo Finance")
+    if _cache["bbg"]:
+        s = _cache["bbg"][t]
+    else:
+        u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?interval=1d&period1=820454400&period2={int(time.time())}&events=div"
+        j = json.loads(telecharge(u, f"yahoo_{t}.json", "Mozilla/5.0"))["chart"]["result"][0]
+        s = pd.Series(j["indicators"]["adjclose"][0]["adjclose"], index=pd.to_datetime(j["timestamp"], unit="s")).dropna()
     return s.groupby(s.index.to_period("M")).last().pct_change()
 
 
@@ -133,7 +157,7 @@ def charge_facteurs():
     tf.index = pd.PeriodIndex([f"{int(d) // 100}-{int(d) % 100:02d}" for d in tf.d], freq="M")
     f = f.join(tf.drop(columns="d"))
     # Obligations et crédit en portefeuilles investissables, pour que l'alpha se lise en rendement
-    tresor, hy, agg = yahoo("VFITX"), yahoo("VWEHX"), yahoo("VBMFX")
+    tresor, hy, agg = prix("VFITX"), prix("VWEHX"), prix("VBMFX")
     f["TERM"], f["CRED"], f["AGG"] = tresor - f.RF, hy - tresor, agg - f.RF
     # Définitions d'origine de Fung-Hsieh (variations de taux), pour la robustesse
     z = zipfile.ZipFile(io.BytesIO(telecharge("https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10,DGS10,DBAA&cosd=1996-01-01", "fred.zip")))
@@ -212,7 +236,7 @@ def calcule():
     HF, F = charge_indices(), charge_facteurs()
     strat = list(INDICES.values())
     EX = HF.sub(F.RF, axis=0)
-    ETF = pd.DataFrame({t: yahoo(t) for t, _ in PAIRES}).reindex(F.index)
+    ETF = pd.DataFrame({t: prix(t) for t, _ in PAIRES}).reindex(F.index)
     avant = str(pd.Period(RUPTURE) - 1)
     PER = {"1997-2026": (DEBUT, FIN), "1997-2008": (DEBUT, avant), "2009-2026": (RUPTURE, FIN)}
     P1, P2 = slice(DEBUT, avant), slice(RUPTURE, FIN)
@@ -267,12 +291,25 @@ def calcule():
     B[["sup-Wald", "Date la plus marquée", "p bootstrap"]] = pd.DataFrame(sup)
     R["Rupture"] = B
 
+    # --- la même rupture de janvier 2009 avec chaque modèle
+    l = []
+    for mn, c in MODELES.items():
+        bloc = []
+        for k in strat:
+            m = reg(EX[k], interactions(F[c], RUPTURE))
+            bloc.append({"Modèle": mn, "Stratégie": k, "Écart d'alpha (pts)": m.params["D"] * 1200, "t": m.tvalues["D"], "p": m.pvalues["D"]})
+        for b, h in zip(bloc, multipletests([b["p"] for b in bloc], method="holm")[1]):
+            b["p_holm"] = h
+        l += bloc
+    R["Rupture par modèle"] = pd.DataFrame(l)
+
     # --- robustesse, 2009-2026 et 1997-2008
     FL = F[FH7].copy()
     for j in (1, 2):
         for c in ("MKT", "CRED"):
             FL[f"{c}_{j}"] = F[c].shift(j)
     variantes = {"Référence (Fung-Hsieh 7)": F[FH7], "Bêtas retardés (marché, crédit)": FL,
+                 "Fama-French 5 + taux + crédit": F[["MKT", "SMB", "HML", "RMW", "CMA", "TERM", "CRED"]],
                  "Fama-French 5 + momentum + taux + crédit": F[["MKT", "SMB", "HML", "RMW", "CMA", "MOM", "TERM", "CRED"]],
                  "Fung-Hsieh d'origine (variations de taux)": F[["MKT", "SMB", "dY10", "dCS", "PTFSBD", "PTFSFX", "PTFSCOM"]]}
     l = []
@@ -432,7 +469,7 @@ LISEZ_MOI = [
     ("AGG", "Vanguard Total Bond Market (VBMFX) moins taux sans risque ; 40 % du portefeuille 60/40"),
     ("PTFSBD, PTFSFX, PTFSCOM", "Fung et Hsieh (RFS, 2001), https://people.duke.edu/~dah7/DataLibrary/TF-FAC.xls"),
     ("dY10, dCS", "FRED : variation du taux 10 ans (DGS10) et de l'écart Baa moins 10 ans (DBAA)"),
-    ("QAI, HDG, MNA, FTLS, DBMF", "Yahoo Finance, cours ajustés des dividendes"),
+    ("QAI, HDG, MNA, FTLS, DBMF, VFITX, VWEHX, VBMFX", "Bloomberg (indice de rendement total)" if (ICI / "bloomberg_prix.xlsx").exists() else "Yahoo Finance, cours ajustés des dividendes"),
     ("Données Barclay", "Usage personnel : ne pas republier les séries mensuelles")]
 
 
